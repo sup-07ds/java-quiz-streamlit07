@@ -18,7 +18,6 @@ import streamlit as st
 N = 10                          # questions per attempt (picked randomly from dataset)
 SEC = 5                         # seconds per question
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-
 DB_FILE = os.path.join(BASE_DIR, "quiz.db")
 QUESTIONS_FILE = os.path.join(BASE_DIR, "questions.csv")
 ADMIN_PASS = os.environ.get("ADMIN_PASSWORD", "admin123")
@@ -45,39 +44,58 @@ def get_bank():
 # ---------------- DATABASE (SQLite, WAL mode, safe for many users) ----------------
 @st.cache_resource
 def init_db():
-    c = sqlite3.connect(DB_FILE, timeout=30)
-    c.execute("PRAGMA journal_mode=WAL")
-    c.execute(
-        """CREATE TABLE IF NOT EXISTS attempts(
-               usn TEXT PRIMARY KEY, name TEXT, score INTEGER,
-               secs INTEGER, ts REAL)""")
-    c.commit()
-    c.close()
+    """Create the results table in the database beside this app."""
+    os.makedirs(BASE_DIR, exist_ok=True)
+    with sqlite3.connect(DB_FILE, timeout=30) as c:
+        c.execute("PRAGMA journal_mode=WAL")
+        c.execute(
+            """CREATE TABLE IF NOT EXISTS attempts (
+                   usn TEXT PRIMARY KEY,
+                   name TEXT NOT NULL,
+                   score INTEGER NOT NULL,
+                   secs INTEGER NOT NULL,
+                   ts REAL NOT NULL
+               )"""
+        )
+        c.commit()
     return True
 
 
 def conn():
+    # Always ensure the schema exists before any read or write.
     init_db()
-    c = sqlite3.connect(DB_FILE, timeout=30)       # waits instead of crashing on lock
+    c = sqlite3.connect(DB_FILE, timeout=30)
     c.execute("PRAGMA synchronous=NORMAL")
     return c
 
 
 def save_attempt(usn, name, score, secs):
-    """Keep each student's best attempt. Retries if the DB is briefly busy."""
+    """Keep each student's best attempt, retrying briefly if SQLite is busy."""
+    last_error = None
     for attempt in range(6):
+        c = None
         try:
             c = conn()
-            row = c.execute("SELECT score, secs FROM attempts WHERE usn=?", (usn,)).fetchone()
+            row = c.execute(
+                "SELECT score, secs FROM attempts WHERE usn=?", (usn,)
+            ).fetchone()
             if row is None or score > row[0] or (score == row[0] and secs < row[1]):
-                c.execute("INSERT OR REPLACE INTO attempts VALUES (?,?,?,?,?)",
-                          (usn, name, score, secs, time.time()))
+                c.execute(
+                    "INSERT OR REPLACE INTO attempts (usn, name, score, secs, ts) "
+                    "VALUES (?, ?, ?, ?, ?)",
+                    (usn, name, score, secs, time.time()),
+                )
                 c.commit()
-            c.close()
             leaderboard.clear()
             return
-        except sqlite3.OperationalError:
+        except sqlite3.OperationalError as exc:
+            last_error = exc
             time.sleep(0.2 * (attempt + 1))
+        finally:
+            if c is not None:
+                c.close()
+
+    raise RuntimeError(f"Could not save quiz result to the database: {last_error}")
 
 
 @st.cache_data(ttl=3, show_spinner=False)           # one DB read per 3 s for ALL users
@@ -107,6 +125,9 @@ def new_quiz():
 
 def answer(k):
     s = st.session_state
+    # Ignore a duplicate timer/button callback after the quiz has finished.
+    if s.stage != "quiz" or s.i >= len(s.qs):
+        return
     q = s.qs[s.i]
     correct = next(t for t, ok in q["opts"] if ok)
     mine = q["opts"][k][0] if k is not None else "No answer (time up)"
@@ -116,7 +137,11 @@ def answer(k):
     s.i += 1
     if s.i >= len(s.qs):
         s.secs = int(time.time() - s.t0)
-        save_attempt(s.usn, s.name, s.score, s.secs)
+        try:
+            save_attempt(s.usn, s.name, s.score, s.secs)
+            s.save_error = None
+        except Exception as exc:
+            s.save_error = str(exc)
         s.stage = "result"
     else:
         s.qstart = time.time()
@@ -125,6 +150,10 @@ def answer(k):
 @st.fragment(run_every=1)
 def question_view():
     s = st.session_state
+    # The final answer can change the stage while this fragment is rerunning.
+    if s.stage != "quiz" or s.i >= len(s.qs):
+        st.rerun()
+        return
     left = SEC - (time.time() - s.qstart)
     if left <= 0:                                   # time up -> next question
         answer(None)
@@ -164,6 +193,7 @@ def lan_ip():
 
 # ---------------- UI ----------------
 st.set_page_config(page_title="Java Quiz Challenge", page_icon="☕", layout="centered")
+init_db()
 st.title("☕ Java Quiz Challenge")
 st.session_state.setdefault("stage", "start")
 
@@ -193,6 +223,11 @@ with tab_quiz:
         me = df[df.usn == s.usn]
         total = len(s.qs)
         st.header(f"{s.name}, you scored {s.score} / {total}")
+        if s.get("save_error"):
+            st.warning(
+                "Your quiz was completed, but the result could not be saved: "
+                + s.save_error
+            )
         c1, c2, c3 = st.columns(3)
         c1.metric("Correct", s.score)
         c2.metric("Wrong / timed out", total - s.score)
