@@ -1,3 +1,4 @@
+
 """
 Quiz Application with Timer  -  Streamlit (multi-user, dataset driven)
 Run:  streamlit run app.py --server.address 0.0.0.0
@@ -16,7 +17,7 @@ import streamlit as st
 
 # ---------------- CONFIG ----------------
 N = 10                          # questions per attempt (picked randomly from dataset)
-SEC = 5                         # seconds per question
+SEC = 10                        # seconds per question
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DB_FILE = os.path.join(BASE_DIR, "quiz.db")
 QUESTIONS_FILE = os.path.join(BASE_DIR, "questions.csv")
