@@ -1,0 +1,51 @@
+id,topic,question,a,b,c,d,answer
+1,Basics,Which keyword is used to inherit a class in Java?,implements,extends,inherits,super,B
+2,Basics,Which of these is NOT a primitive data type?,int,boolean,String,char,C
+3,Basics,What is the default value of an int instance variable?,null,undefined,1,0,D
+4,Collections,Which collection does NOT allow duplicate elements?,ArrayList,LinkedList,HashSet,Vector,C
+5,Basics,JVM stands for?,Java Visual Machine,Java Virtual Machine,Joint Virtual Method,Java Variable Memory,B
+6,Basics,Which method is the entry point of a Java program?,start(),run(),main(),init(),C
+7,OOP,Which keyword prevents a method from being overridden?,static,abstract,private,final,D
+8,Exceptions,Which exception is thrown on integer division by zero?,IOException,NullPointerException,ArithmeticException,NumberFormatException,C
+9,Threads,Which interface can be implemented to create a thread?,Runnable,Serializable,Cloneable,Comparable,A
+10,Basics,What is the size of an int in Java?,2 bytes,4 bytes,8 bytes,Depends on OS,B
+11,OOP,Same method name with different parameters is called?,Overriding,Overloading,Encapsulation,Abstraction,B
+12,Basics,Which package contains the Scanner class?,java.io,java.lang,java.net,java.util,D
+13,Exceptions,Which block is used to handle exceptions?,if-else,try-catch,switch,for,B
+14,Basics,Which keyword is used to create an object?,create,alloc,new,make,C
+15,Basics,What is the default value of a boolean variable?,true,null,0,false,D
+16,OOP,Which class is the superclass of all classes in Java?,Class,Object,System,Main,B
+17,OOP,Which of these cannot be instantiated directly?,ArrayList,String,Abstract class,Integer,C
+18,OOP,Which access modifier is the most restrictive?,public,protected,default,private,D
+19,OOP,Which keyword refers to the current object?,self,this,super,current,B
+20,Collections,Which collection stores key-value pairs?,ArrayList,HashSet,HashMap,Stack,C
+21,Basics,Which loop always executes at least once?,while,for,for-each,do-while,D
+22,Basics,What is the size of a long in Java?,2 bytes,4 bytes,8 bytes,16 bytes,C
+23,Strings,Which method compares the content of two strings?,compare(),equals(),same(),==,B
+24,Strings,String objects in Java are?,Mutable,Primitive,Immutable,Static,C
+25,OOP,Which keyword is used to implement an interface?,extends,implements,interface,using,B
+26,OOP,Which is NOT a principle of OOP?,Encapsulation,Polymorphism,Compilation,Inheritance,C
+27,Exceptions,Which block always executes after try-catch?,catch,throw,throws,finally,D
+28,Basics,Which keyword is used to declare a constant?,const,final,fixed,static,B
+29,Arrays,Array indexing in Java starts at?,1,-1,0,Depends on type,C
+30,Arrays,How do you get the length of an array arr?,arr.size(),arr.length(),arr.count(),arr.length,D
+31,Basics,What is the extension of a compiled Java file?,.java,.class,.exe,.obj,B
+32,Basics,Which tool converts Java source code to bytecode?,java,jar,javac,javadoc,C
+33,Basics,Which command runs a compiled Java program?,javac,java,jar,javadoc,B
+34,Threads,Which method starts a new thread?,run(),begin(),execute(),start(),D
+35,Exceptions,Which of these is a checked exception?,NullPointerException,IOException,ArithmeticException,ArrayIndexOutOfBoundsException,B
+36,Exceptions,Which keyword explicitly throws an exception?,throws,try,throw,catch,C
+37,Collections,Which collection keeps insertion order and allows duplicates?,HashSet,TreeSet,HashMap,ArrayList,D
+38,Collections,TreeSet stores its elements in?,Insertion order,Sorted order,Random order,Reverse order,B
+39,Collections,Which interface represents a FIFO structure?,List,Set,Queue,Map,C
+40,OOP,Static members belong to the?,Object,Method,Package,Class,D
+41,OOP,Which operator checks the type of an object?,typeof,instanceof,is,sizeof,B
+42,Basics,Wrapper class for the primitive int is?,Int,Number,Integer,Long,C
+43,OOP,Which keyword calls the parent class constructor?,this,parent,base,super,D
+44,OOP,Runtime polymorphism is achieved by?,Method overloading,Method overriding,Constructors,Static methods,B
+45,Database,JDBC stands for?,Java Data Block Control,Joint DB Connection,Java Database Connectivity,Java Direct Binary Code,C
+46,Memory,Garbage collection is used to?,Compile code,Load classes,Handle exceptions,Free unused memory,D
+47,Basics,Lambda expressions were introduced in Java version?,5,8,7,11,B
+48,IO,Which class reads text efficiently line by line?,Math,Random,BufferedReader,Thread,C
+49,DSA,Time complexity of binary search is?,O(n),O(n^2),O(1),O(log n),D
+50,DSA,Which of these sorting algorithms is stable?,Quick sort,Merge sort,Heap sort,Selection sort,B
