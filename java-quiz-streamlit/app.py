@@ -17,8 +17,10 @@ import streamlit as st
 # ---------------- CONFIG ----------------
 N = 10                          # questions per attempt (picked randomly from dataset)
 SEC = 5                         # seconds per question
-DB_FILE = "quiz.db"
-QUESTIONS_FILE = "questions.csv"
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+DB_FILE = os.path.join(BASE_DIR, "quiz.db")
+QUESTIONS_FILE = os.path.join(BASE_DIR, "questions.csv")
 ADMIN_PASS = os.environ.get("ADMIN_PASSWORD", "admin123")
 REQUIRED_COLS = ["question", "a", "b", "c", "d", "answer"]
 
